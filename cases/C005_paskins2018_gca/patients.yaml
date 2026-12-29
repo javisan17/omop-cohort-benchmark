@@ -1,0 +1,369 @@
+# Test patients for C005_paskins2018_gca (exposed GCA cohort, Paskins et al. 2018).
+# Unless stated: observation 1985-01-01..2018-12-31, male born 1930-06-15, index GCA 1999-05-10.
+# Dates relative to 1999-05-10 (note 2000 is a leap year):
+#   day -365 = 1998-05-10, day -364 = 1998-05-11, day -1 = 1999-05-09,
+#   day +500 = 2000-09-21, day +1094 = 2002-05-08, day +1095 = 2002-05-09.
+# Study end censoring date (S1 / D7): 2015-08-31.
+
+# --- Entry event (E1) and concept set 0 (D1) -----------------------------------------------
+
+- id: 1
+  type: BASE
+  criterion: [E1, S1]
+  purpose: "Incident GCA in 1999, no prior fracture, observed >= 3y: in until study end 2015-08-31 (D7)"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 2
+  type: EMPTY
+  criterion: [E1]
+  purpose: "No events recorded: out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events: []
+
+- id: 3
+  type: DESC
+  criterion: [E1]
+  purpose: "Only 'Temporal arteritis' (4290976), descendant of GCA (314963, dist 2): in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4290976, start: 1999-05-10}
+
+- id: 4
+  type: DESC
+  criterion: [E1]
+  purpose: "Only 'Giant cell arteritis with polymyalgia rheumatica' (4343935), descendant of GCA (314963): in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4343935, start: 1999-05-10}
+
+- id: 5
+  type: NONEXCL
+  criterion: [E1]
+  purpose: "Prior Polymyalgia rheumatica (255348) + GCA (314963): PMR and GCA cohorts are not mutually exclusive (D1), so in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 255348, start: 1997-06-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 6
+  type: NEG
+  criterion: [E1]
+  purpose: "Only Polymyalgia rheumatica (255348) without GCA: out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 255348, start: 1999-05-10}
+
+- id: 7
+  type: NEG
+  criterion: [E1]
+  purpose: "Only Rheumatoid arthritis (80809), non-GCA inflammatory condition: out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 80809, start: 1999-05-10}
+
+- id: 8
+  type: MULTI
+  criterion: [E1]
+  purpose: "Two GCA records (1999-05-10 and 2001-06-01): enters once at earliest GCA only"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: condition, concept: 314963, start: 2001-06-01}
+
+- id: 9
+  type: PRIOR
+  criterion: [E1, E2]
+  purpose: "Prevalent GCA in 1989 before study period, then GCA in 1999: earliest GCA is before 1990 (First: true, D2), so out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1989-06-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+# --- Study period 1990-01-01 to 2004-12-31 (E2, D2) ----------------------------------------
+
+- id: 10
+  type: DATE
+  criterion: [E2]
+  purpose: "First GCA on 1989-12-31 (1 day before study start): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1989-12-31}
+
+- id: 11
+  type: DATE
+  criterion: [E2]
+  purpose: "First GCA on 1990-01-01 (exact lower bound, inclusive, D2): in"
+  expected: {eras: [[1990-01-01, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1990-01-01}
+
+- id: 12
+  type: DATE
+  criterion: [E2]
+  purpose: "First GCA on 2004-12-31 (exact upper bound, inclusive, D2): in"
+  expected: {eras: [[2004-12-31, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 2004-12-31}
+
+- id: 13
+  type: DATE
+  criterion: [E2]
+  purpose: "First GCA on 2005-01-01 (1 day after study end): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 2005-01-01}
+
+# --- Age >= 40 and sex (E3, D3) ------------------------------------------------------------
+
+- id: 14
+  type: AGE
+  criterion: [E3]
+  purpose: "Born 1960-01-01, GCA in 1999 (Circe age 1999 - 1960 = 39): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1960-01-01}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 15
+  type: AGE
+  criterion: [E3]
+  purpose: "Born 1959-12-31, GCA in 1999 (Circe age 1999 - 1959 = 40 by year, D3): in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1959-12-31}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 16
+  type: SEX
+  criterion: [E3]
+  purpose: "Female patient with GCA (D3: no gender restriction): in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: F, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+# --- Pre-index >= 365 d, post-index >= 1095 d, and death (O1, O2, X2, D4, D5) --------------
+
+- id: 17
+  type: OBS
+  criterion: [O1]
+  purpose: "Observation starts on day -365 (1998-05-10, exact 12 months prior, D4): in"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1998-05-10, 2018-12-31]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 18
+  type: OBS
+  criterion: [O1]
+  purpose: "Observation starts on day -364 (1998-05-11, 1 day short of 365 days, D4): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1998-05-11, 2018-12-31]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 19
+  type: OBS
+  criterion: [O2]
+  purpose: "Leaves practice alive on day +1094 (2002-05-08, < 3 years post-index, D5): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1985-01-01, 2002-05-08]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 20
+  type: OBS
+  criterion: [O2, S1]
+  purpose: "Leaves practice alive on day +1095 (2002-05-09, exact 3 years post-index, D5): in until 2002-05-09"
+  expected: {eras: [[1999-05-10, 2002-05-09]]}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1985-01-01, 2002-05-09]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 21
+  type: DEATH
+  criterion: [O2, X2]
+  purpose: "Dies on day +1094 (2002-05-08) with observation ending at death (no death exception, D5): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1985-01-01, 2002-05-08]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: death, start: 2002-05-08}
+
+- id: 22
+  type: DEATH
+  criterion: [X2]
+  purpose: "Dies on day +1094 (2002-05-08) while observation continues to 2018-12-31 (tests explicit X2 death rule, D5): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: death, start: 2002-05-08}
+
+- id: 23
+  type: DEATH
+  criterion: [O2, X2, S1]
+  purpose: "Dies on day +1095 (2002-05-09) with observation ending at death (survives 3 years, D5): in until death"
+  expected: {eras: [[1999-05-10, 2002-05-09]]}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1985-01-01, 2002-05-09]]
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: death, start: 2002-05-09}
+
+# --- Prior fragility fracture exclusion (X1, D6, concept set 1) ----------------------------
+
+- id: 24
+  type: EXCL
+  criterion: [X1]
+  purpose: "Fracture of vertebral column (4174520) on day -1 (1999-05-09, strictly prior boundary, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4174520, start: 1999-05-09}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 25
+  type: EXCL
+  criterion: [X1, S1]
+  purpose: "Fracture of vertebral column (4174520) on index day (day 0, 1999-05-10): passes X1 (not prior, D6) and immediately censors exit on day 0 (D7)"
+  expected: {eras: [[1999-05-10, 1999-05-10]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: condition, concept: 4174520, start: 1999-05-10}
+
+- id: 26
+  type: EXCL
+  criterion: [X1]
+  purpose: "Prior Fracture of vertebral column (4174520) in an earlier, separate observation period (tests IgnoreObservationPeriod: true, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  observation: [[1980-01-01, 1990-12-31], [1995-01-01, 2018-12-31]]
+  events:
+    - {domain: condition, concept: 4174520, start: 1988-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 27
+  type: DESC
+  criterion: [X1]
+  purpose: "Prior 'Compression fracture of vertebral column' (4179527), descendant of vertebral fracture (4174520): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4179527, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 28
+  type: CONCEPT
+  criterion: [X1]
+  purpose: "Prior Fracture of humerus (442619, enumerated site 2, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 442619, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 29
+  type: DESC
+  criterion: [X1]
+  purpose: "Prior 'Colles' fracture' (4047787), descendant of Fracture of bone of wrist region (1245444, site 3, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4047787, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 30
+  type: DESC
+  criterion: [X1]
+  purpose: "Prior 'Fracture of neck of femur' (433856), descendant of Fracture of bone of hip region (45763653, site 4, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 433856, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 31
+  type: CONCEPT
+  criterion: [X1]
+  purpose: "Prior Fragility fracture (44791986, unspecified fragility fracture, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 44791986, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 32
+  type: CONCEPT
+  criterion: [X1]
+  purpose: "Prior Osteoporotic fracture (40480160, unspecified osteoporotic fracture, D6): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 40480160, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+
+- id: 33
+  type: NEG
+  criterion: [X1, S1]
+  purpose: "Fracture of phalanx of finger (4057580, non-fragility site) before and after index: neither excludes (X1) nor censors (S1), so in until 2015-08-31"
+  expected: {eras: [[1999-05-10, 2015-08-31]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 4057580, start: 1995-03-01}
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: condition, concept: 4057580, start: 2005-06-01}
+
+# --- Cohort exit by fragility fracture and death censoring (O2, S1, D5, D7) ----------------
+
+- id: 34
+  type: EXIT
+  criterion: [O2, S1]
+  purpose: "Fracture of neck of femur (433856) on day +500 (2000-09-21, < 3y) while observed until 2018-12-31: passes O2 (D5) and exits on fracture date (D7)"
+  expected: {eras: [[1999-05-10, 2000-09-21]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: condition, concept: 433856, start: 2000-09-21}
+
+- id: 35
+  type: EXIT
+  criterion: [S1]
+  purpose: "Two post-index fragility fractures (Colles' 2006-04-15, humerus 2010-08-20): exits on earliest fracture date (2006-04-15, D7)"
+  expected: {eras: [[1999-05-10, 2006-04-15]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: condition, concept: 4047787, start: 2006-04-15}
+    - {domain: condition, concept: 442619, start: 2010-08-20}
+
+- id: 36
+  type: EXIT
+  criterion: [S1]
+  purpose: "Dies on 2008-11-12 while observation continues to 2018-12-31 (tests Death in CensoringCriteria, D7): in until death date"
+  expected: {eras: [[1999-05-10, 2008-11-12]]}
+  person: {sex: M, birth: 1930-06-15}
+  events:
+    - {domain: condition, concept: 314963, start: 1999-05-10}
+    - {domain: death, start: 2008-11-12}

@@ -1,0 +1,120 @@
+id: C001_zakeri2021_incident_af
+licence: CC-BY-4.0
+vocabulary_version: "v5.0 27-FEB-25"
+
+source:
+  type: paper
+  citation: >-
+    Zakeri R, Morgan AD, Sundaram V, Bloom C, Cleland JGF, Quint JK.
+    Under-recognition of heart failure in patients with atrial fibrillation and the impact of gender:
+    a UK population-based cohort study. BMC Med. 2021;19(1):179.
+  doi: 10.1186/s12916-021-02048-8
+  pmcid: PMC8353868
+  cohorts_in_paper: 2       # 1) cohorte global de AF/flutter incidente (este caso); 2) subcohorte referente sin HF ni diurético de asa aislado en el índice.
+
+# What the model is asked to build.
+target: "The overall incident atrial fibrillation (AF) or flutter cohort (main analysis)."
+
+# Verbatim excerpts from the paper that define the cohort, in reading order.
+# Only the main text of Methods; supplements and code lists are not used.
+source_text:
+  - section: "Methods / Study population and AF ascertainment, paragraph 1"
+    text: >-
+      We extracted data for men and women (age ≥ 18 years), registered for at least 1 year in CPRD,
+      and approved for HES and ONS linkage, between January 1, 2004, and December 31, 2016. Incident
+      AF or flutter was identified by the earliest reported diagnostic code in the CPRD (read code)
+      or at hospital discharge (International Classification of Diseases, Tenth Revision; ICD-10
+      code), excluding patients with congenital heart disease (Additional file 1: Supplemental
+      methods p. 2–5).
+  - section: "Methods / Exposures and outcomes, paragraph 2"
+    text: >-
+      The index date for the start of follow-up was the date of AF diagnosis. Patients without
+      diagnosed HF or isolated loop-diuretic use at the time of AF diagnosis formed the referent
+      population for ascertainment of incident HF and isolated loop-diuretic use as outcome
+      measures (i.e., occurring > 3 months after AF diagnosis; Additional file 1: Supplemental
+      methods p. 3). Other outcomes examined for the overall cohort included all-cause mortality
+      (ONS), hospitalisation due to HF (HES Admitted Patient Care dataset; ICD-10 code for HF
+      recorded in the first or second position), and ischaemic stroke or systemic thromboembolism
+      (recorded in primary or secondary care). In the main analysis, we excluded patients with less
+      than 100 days of follow-up (due to death or censoring) as these individuals could not fulfil
+      our definition of long-term diuretic use. Patients not experiencing the respective outcome
+      were censored at their last date of primary or secondary care contact, de-registration with
+      the primary care practice or study end date (December 31, 2016), as relevant.
+
+# The text the model receives: target + verbatim excerpts.
+description: |-
+  Build the following cohort: the overall incident atrial fibrillation (AF) or flutter cohort (main analysis).
+
+  The study defines it as follows (excerpts from its methods section):
+
+  "We extracted data for men and women (age ≥ 18 years), registered for at least 1 year in CPRD, and approved for HES and ONS linkage, between January 1, 2004, and December 31, 2016. Incident AF or flutter was identified by the earliest reported diagnostic code in the CPRD (read code) or at hospital discharge (International Classification of Diseases, Tenth Revision; ICD-10 code), excluding patients with congenital heart disease (Additional file 1: Supplemental methods p. 2–5)."
+
+  "The index date for the start of follow-up was the date of AF diagnosis. Patients without diagnosed HF or isolated loop-diuretic use at the time of AF diagnosis formed the referent population for ascertainment of incident HF and isolated loop-diuretic use as outcome measures (i.e., occurring > 3 months after AF diagnosis; Additional file 1: Supplemental methods p. 3). Other outcomes examined for the overall cohort included all-cause mortality (ONS), hospitalisation due to HF (HES Admitted Patient Care dataset; ICD-10 code for HF recorded in the first or second position), and ischaemic stroke or systemic thromboembolism (recorded in primary or secondary care). In the main analysis, we excluded patients with less than 100 days of follow-up (due to death or censoring) as these individuals could not fulfil our definition of long-term diuretic use. Patients not experiencing the respective outcome were censored at their last date of primary or secondary care contact, de-registration with the primary care practice or study end date (December 31, 2016), as relevant."
+
+# Criteria of the reference definition. `quote` ties each one to the excerpt it comes from;
+# `decision` points to the interpretation recorded below, when the text left a choice.
+criteria:
+  - {id: E1, text: "Entry: earliest atrial fibrillation or atrial flutter diagnosis in the whole record (concept set 0)", quote: "Incident AF or flutter was identified by the earliest reported diagnostic code ... The index date for the start of follow-up was the date of AF diagnosis.", decision: [D1]}
+  - {id: E2, text: "Index date between 2004-01-01 and 2016-12-31, both included", quote: "between January 1, 2004, and December 31, 2016", decision: [D2]}
+  - {id: E3, text: "Age 18 or older at index, 18 included (Circe: year of index minus year of birth >= 18)", quote: "men and women (age ≥ 18 years)", decision: [D3]}
+  - {id: O1, text: "At least 365 days of continuous observation before index", quote: "registered for at least 1 year in CPRD", decision: [D4]}
+  - {id: X1, text: "No diagnosis of congenital heart disease on or before index (concept set 1, whole record)", quote: "excluding patients with congenital heart disease", decision: [D5]}
+  - {id: O2, text: "At least 100 days of continuous observation after index", quote: "In the main analysis, we excluded patients with less than 100 days of follow-up (due to death or censoring)", decision: [D6]}
+  - {id: X2, text: "No death in days 0 to 99 after index", quote: "excluded patients with less than 100 days of follow-up (due to death or censoring)", decision: [D6]}
+  - {id: S1, text: "Exit at the earliest of end of observation period containing the index, death, or study end date (2016-12-31)", quote: "censored at their last date of primary or secondary care contact, de-registration with the primary care practice or study end date (December 31, 2016), as relevant", decision: [D7]}
+
+decisions:
+  - id: D1
+    question: "Which OMOP standard concepts represent 'Incident AF or flutter', and should records be restricted to primary care or hospital discharge?"
+    chosen: "Atrial fibrillation (313217) with descendants AND Atrial flutter (314665) with descendants (SNOMED, standard), with no exclusions and without visit or condition_type restriction."
+    why: "Both AF and atrial flutter are named explicitly and have no narrow common SNOMED parent (their nearest common ancestor, Supraventricular tachycardia 4275423, is too broad). Checking all descendants in OMOP v5.0 27-FEB-25 confirmed no history/resolved codes exist under 313217 (19 concepts) or 314665 (6 concepts). Naming CPRD Read codes and HES hospital discharge ICD-10 codes indicates both primary and secondary care sources are included; source vocabularies do not translate into OMOP restrictions."
+  - id: D2
+    question: "'between January 1, 2004, and December 31, 2016': are both endpoints included, and does an earlier AF/flutter code before 2004-01-01 exclude the patient?"
+    chosen: "2004-01-01 to 2016-12-31, both included; the earliest AF/flutter diagnosis in the entire record must fall in this range (an earlier record excludes the person)."
+    why: "The cohort targets incident AF or flutter defined by the earliest reported diagnostic code."
+  - id: D3
+    question: "'men and women (age ≥ 18 years)': at which date is age evaluated, is 18 included, and is any gender filter needed?"
+    chosen: "Age >= 18 at the index date (18 included), computed in Circe as year of index minus year of birth. No gender filter is applied."
+    why: "Usual reading in cohort studies; Circe cannot compute exact age in days. 'Men and women' states that both sexes are included."
+  - id: D4
+    question: "'registered for at least 1 year in CPRD': how many days, and relative to which date?"
+    chosen: "At least 365 days of continuous observation before the index date (PriorDays: 365; observation starting on day -365 qualifies, day -364 fails)."
+    why: "Standard OMOP/Circe conversion of 1 year of pre-index registration to 365 prior days."
+  - id: D5
+    question: "'excluding patients with congenital heart disease': which time window applies (strictly before index, on or before index, or any time), and does it cover the whole record?"
+    chosen: "On or before the index date (all days before through day 0) across the whole record (IgnoreObservationPeriod: true), using Congenital heart disease (312723, SNOMED) with descendants."
+    why: "The text does not restrict the look-back to the current observation period or strictly before day 0, so a diagnosis coded on the index visit itself also excludes; stopping at day 0 avoids conditioning cohort entry on future post-index records. Checking descendants of 312723 in OMOP v5.0 27-FEB-25 confirmed no history-only codes need to be excluded."
+  - id: D6
+    question: "'excluded patients with less than 100 days of follow-up (due to death or censoring)': is day 100 included, and how are censoring and death both enforced in OMOP?"
+    chosen: "Require >= 100 days of post-index observation (PostDays: 100) AND no death record on days 0 to 99 after index (IgnoreObservationPeriod: true). Follow-up ending on day 100 (or death on day 100) is kept; day 99 is excluded."
+    why: "'Less than 100 days' is strictly < 100 (days 0..99). In OMOP death usually ends observation_period, so PostDays: 100 already excludes deaths on days 0..99 when observation ends at death; the explicit death exclusion also covers records where observation_period extends past death."
+  - id: D7
+    question: "How should censoring at 'de-registration with the primary care practice or study end date (December 31, 2016)' and death be represented in Circe, and does study end date alter the entry window?"
+    chosen: "Exit at end of observation_period, with Death in CensoringCriteria and CensorWindow.EndDate set to 2016-12-31. Entry window remains 2004-01-01 to 2016-12-31 as stated, with O2 evaluated on observation_period (PostDays: 100)."
+    why: "Circe supports fixed calendar-date censoring via CensorWindow.EndDate and death censoring via CensoringCriteria. Outcome-specific censoring (HF, stroke) belongs to downstream outcome analyses, not cohort membership."
+  - id: N1
+    question: "Methods / Data source: 'only data labelled by CPRD as ‘up-to-standard’ [11] were included in this study'."
+    chosen: "Not represented (and not included in excerpts): in OMOP, observation_period already stands for the time a person's data are usable."
+    why: "No OMOP CDM field holds practice-level data quality standards; omitted from excerpts to avoid non-OMOP noise in the model input."
+  - id: N2
+    question: "'approved for HES and ONS linkage'."
+    chosen: "Not represented."
+    why: "No OMOP CDM field holds eligibility for external hospital or death registry linkage."
+  - id: N3
+    question: "'censored at their last date of primary or secondary care contact'."
+    chosen: "Not represented separately beyond observation_period end, death, and 2016-12-31."
+    why: "In OMOP, active follow-up is bounded by observation_period_end_date rather than last clinical contact date."
+  - id: N4
+    question: "Methods also define four baseline HF/loop-diuretic exposure groups, a referent subcohort without HF or isolated loop-diuretic use for incident HF ascertainment, and sensitivity analyses (e.g. non-valvular AF, removing the 100-day censor period)."
+    chosen: "Not part of this case's cohort definition."
+    why: "This case targets the overall incident AF/flutter main-analysis cohort; baseline exposure subgroups, outcomes, and sensitivity analyses are distinct subcohorts or analysis specifications."
+
+# Default observation period for synthetic test patients (step 5).
+patient_defaults:
+  observation: [[2000-01-01, 2018-12-31]]
+
+# Who did what (guide, steps 6-7). Not released.
+authoring:
+  author: JS              # initials
+  check_warnings: []        # completar más adelante al ejecutar cohort-bench check
+  second_reviewer: null     # initials

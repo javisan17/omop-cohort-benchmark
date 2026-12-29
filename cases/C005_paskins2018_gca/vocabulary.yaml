@@ -1,0 +1,50 @@
+# Vocabulary subset for C005_paskins2018_gca. OMOP vocabulary v5.0 27-FEB-25,
+# read on 2026-12-29 from the public OHDSI WebAPI (atlas-demo.ohdsi.org/WebAPI/vocabulary/ATLASPROD).
+# Only the standard concepts used by the test patients, and the ancestor rows between them.
+
+concept:
+  # Concept set 0: Giant cell arteritis (entry, E1)
+  - {concept_id: 314963, concept_name: "Giant cell arteritis", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "414341000", valid_start_date: 2005-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4290976, concept_name: "Temporal arteritis", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "400130008", valid_start_date: 2003-07-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4343935, concept_name: "Giant cell arteritis with polymyalgia rheumatica", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "239938009", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Non-GCA rheumatologic concepts (PMR: non-mutually exclusive / negative if alone; RA: distractor)
+  - {concept_id: 255348, concept_name: "Polymyalgia rheumatica", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "65323003", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 80809, concept_name: "Rheumatoid arthritis", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "69896004", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Concept set 1: Major osteoporotic or fragility fractures (exclusion X1 & censoring S1)
+  - {concept_id: 4174520, concept_name: "Fracture of vertebral column", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "50448004", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4179527, concept_name: "Compression fracture of vertebral column", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "42942008", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 442619, concept_name: "Fracture of humerus", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "66308002", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 1245444, concept_name: "Fracture of bone of wrist region", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "1303397005", valid_start_date: 2024-02-01, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4047787, concept_name: "Colles' fracture", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "123971006", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 45763653, concept_name: "Fracture of bone of hip region", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "700097003", valid_start_date: 2014-07-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 433856, concept_name: "Fracture of neck of femur", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "5913000", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 44791986, concept_name: "Fragility fracture", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "306171000000106", valid_start_date: 2007-10-01, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 40480160, concept_name: "Osteoporotic fracture", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "443165006", valid_start_date: 2010-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Non-fragility fracture distractor (must NOT exclude or censor)
+  - {concept_id: 4057580, concept_name: "Fracture of phalanx of finger", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "18171007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+
+concept_ancestor:
+  # self rows (every concept is its own ancestor at level 0)
+  - {ancestor_concept_id: 314963, descendant_concept_id: 314963, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4290976, descendant_concept_id: 4290976, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4343935, descendant_concept_id: 4343935, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 255348, descendant_concept_id: 255348, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 80809, descendant_concept_id: 80809, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4174520, descendant_concept_id: 4174520, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4179527, descendant_concept_id: 4179527, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 442619, descendant_concept_id: 442619, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 1245444, descendant_concept_id: 1245444, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4047787, descendant_concept_id: 4047787, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 45763653, descendant_concept_id: 45763653, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 433856, descendant_concept_id: 433856, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 44791986, descendant_concept_id: 44791986, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 40480160, descendant_concept_id: 40480160, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4057580, descendant_concept_id: 4057580, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  # GCA and PMR hierarchies (4343935 descends from both; Temporal arteritis descends from GCA via Cranial GCA)
+  - {ancestor_concept_id: 314963, descendant_concept_id: 4343935, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  - {ancestor_concept_id: 314963, descendant_concept_id: 4290976, min_levels_of_separation: 2, max_levels_of_separation: 2}
+  - {ancestor_concept_id: 255348, descendant_concept_id: 4343935, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  # Major osteoporotic fracture hierarchies
+  - {ancestor_concept_id: 4174520, descendant_concept_id: 4179527, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  - {ancestor_concept_id: 1245444, descendant_concept_id: 4047787, min_levels_of_separation: 2, max_levels_of_separation: 2}
+  - {ancestor_concept_id: 45763653, descendant_concept_id: 433856, min_levels_of_separation: 2, max_levels_of_separation: 2}

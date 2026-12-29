@@ -1,0 +1,106 @@
+id: C003_ali2026_incident_hf
+licence: CC-BY-4.0
+vocabulary_version: "v5.0 27-FEB-25"
+
+source:
+  type: paper
+  citation: >-
+    Ali MR, Lam CSP, Stromberg A, Hand SPP, Booth S, Zaccardi F, McCann GP, Khunti K, Lawson CA.
+    Association of symptoms at heart failure diagnosis with hospitalisation and mortality at 6 and
+    12 months: a retrospective cohort study using UK primary care health records.
+    BMJ Open. 2026;16(2):e107490.
+  doi: 10.1136/bmjopen-2025-107490
+  pmcid: PMC12911825
+  cohorts_in_paper: 1       # 1 cohorte clínica de HF incidente al diagnóstico (los cortes a 6 y 12 meses son landmarks de supervivencia sobre la misma población).
+
+# What the model is asked to build.
+target: "The baseline incident heart failure (HF) cohort at diagnosis (3-month follow-up landmark)."
+
+# Verbatim excerpts from the paper that define the cohort, in reading order.
+# Only the main text of Methods; supplements and code lists are not used.
+source_text:
+  - section: "Methods / Study population, paragraph 2"
+    text: >-
+      Our study included individuals aged 18 years or older who had a first recorded diagnosis of HF
+      in either their primary care or hospital records between 1 January 1998 and 31 March 2020. To
+      be eligible for the study, patients needed to have at least 1 year of up-to-standard clinical
+      data (a marker of the quality of data available in CPRD) available in CPRD prior to their
+      inclusion and be eligible for linkage to hospital and death data. HF in primary care records
+      was based on clinically validated terms, specifically focusing on Read codes (coded thesaurus
+      of clinical terms used in the UK) within chapter G58, along with HF-specific Read codes from
+      other chapters. For hospital records, we used International Classification of Diseases, Tenth
+      Revision (ICD-10) codes for HF in the primary discharge position (online supplemental S1 table
+      for code lists). In cases where patients had both primary care and secondary care HF codes,
+      the earliest recorded code as the HF index date, representing the date of diagnosis, was used.
+  - section: "Methods / Outcomes, paragraph 1"
+    text: >-
+      Patients were followed up for 3 months after each landmark (diagnosis, 6 and 12 months
+      post-diagnosis) point for first hospitalisation for any cause, HF and non-cardiovascular
+      disease (non-CVD) causes; and for death.
+
+# The text the model receives: target + verbatim excerpts.
+description: |-
+  Build the following cohort: the baseline incident heart failure (HF) cohort at diagnosis (3-month follow-up landmark).
+
+  The study defines it as follows (excerpts from its methods section):
+
+  "Our study included individuals aged 18 years or older who had a first recorded diagnosis of HF in either their primary care or hospital records between 1 January 1998 and 31 March 2020. To be eligible for the study, patients needed to have at least 1 year of up-to-standard clinical data (a marker of the quality of data available in CPRD) available in CPRD prior to their inclusion and be eligible for linkage to hospital and death data. HF in primary care records was based on clinically validated terms, specifically focusing on Read codes (coded thesaurus of clinical terms used in the UK) within chapter G58, along with HF-specific Read codes from other chapters. For hospital records, we used International Classification of Diseases, Tenth Revision (ICD-10) codes for HF in the primary discharge position (online supplemental S1 table for code lists). In cases where patients had both primary care and secondary care HF codes, the earliest recorded code as the HF index date, representing the date of diagnosis, was used."
+
+  "Patients were followed up for 3 months after each landmark (diagnosis, 6 and 12 months post-diagnosis) point for first hospitalisation for any cause, HF and non-cardiovascular disease (non-CVD) causes; and for death."
+
+# Criteria of the reference definition. `quote` ties each one to the excerpt it comes from;
+# `decision` points to the interpretation recorded below, when the text left a choice.
+criteria:
+  - {id: E1, text: "Entry: earliest heart failure diagnosis in the whole record (concept set 0)", quote: "first recorded diagnosis of HF in either their primary care or hospital records ... the earliest recorded code as the HF index date, representing the date of diagnosis, was used", decision: [D1]}
+  - {id: E2, text: "Index date between 1998-01-01 and 2020-03-31, both included", quote: "between 1 January 1998 and 31 March 2020", decision: [D2]}
+  - {id: E3, text: "Age 18 or older at index, 18 included (Circe: year of index minus year of birth >= 18)", quote: "individuals aged 18 years or older", decision: [D3]}
+  - {id: O1, text: "At least 365 days of continuous observation before index (no post-index observation required at baseline)", quote: "at least 1 year of up-to-standard clinical data ... available in CPRD prior to their inclusion", decision: [D4]}
+  - {id: S1, text: "Exit 90 days (3 months) after index date, or earlier at end of observation period or death", quote: "Patients were followed up for 3 months after each landmark (diagnosis, 6 and 12 months post-diagnosis) point", decision: [D5]}
+
+decisions:
+  - id: D1
+    question: "Which OMOP standard concept represents 'diagnosis of HF in either their primary care or hospital records', and should records be restricted by care setting or diagnosis position?"
+    chosen: "Heart failure (316139, SNOMED, standard) with descendants and no exclusions, without visit, condition_type, or condition_status restriction."
+    why: "Both primary care and hospital records are included, and source vocabularies (Read/ICD-10) do not map to OMOP standard concept restrictions. Checking all 134 descendants of 316139 in OMOP v5.0 27-FEB-25 confirmed no history/resolved codes need to be excluded. The hospital-only 'primary discharge position' qualifier is noted under N3."
+  - id: D2
+    question: "'between 1 January 1998 and 31 March 2020': are both endpoints included, and does an earlier HF record before 1998-01-01 exclude the patient?"
+    chosen: "1998-01-01 to 2020-03-31, both included; the earliest HF diagnosis in the person's entire record (First: true) must fall in this range (an earlier record excludes the person)."
+    why: "The cohort requires a 'first recorded diagnosis of HF' with the earliest recorded code taken as the index date."
+  - id: D3
+    question: "'individuals aged 18 years or older': at which date is age evaluated, and is 18 included?"
+    chosen: "Age >= 18 at the index date (18 included), computed in Circe as year of index minus year of birth. No gender restriction is applied."
+    why: "Usual reading in cohort studies; Circe cannot compute exact age in days."
+  - id: D4
+    question: "'at least 1 year ... prior to their inclusion': how many days, and is any post-index observation required for the baseline cohort?"
+    chosen: "At least 365 days of continuous observation before index (PriorDays: 365; observation starting on day -365 qualifies, day -364 fails) and 0 post-index days required (PostDays: 0)."
+    why: "Standard OMOP/Circe conversion of 1 year to 365 days. The text states that all individuals were included in the baseline model (only the 6- and 12-month landmark models require surviving to those landmarks)."
+  - id: D5
+    question: "'followed up for 3 months after each landmark (diagnosis ...)': how is cohort exit represented in Circe?"
+    chosen: "Fixed duration exit of 90 days from index start date (EndStrategy DateOffset: StartDate + 90), with Death in CensoringCriteria. Circe caps DateOffset at observation_period_end_date, yielding exit at min(index + 90, observation_period_end_date, death_date)."
+    why: "3 months taken as 90 days. Using DateOffset with Death censoring reflects the 3-month follow-up window after the baseline diagnosis landmark while respecting early loss to follow-up or death."
+  - id: N1
+    question: "'up-to-standard clinical data (a marker of the quality of data available in CPRD)'."
+    chosen: "Not represented: in OMOP, observation_period already stands for the time a person's data are usable."
+    why: "No OMOP CDM field holds practice-level CPRD data quality flags."
+  - id: N2
+    question: "'eligible for linkage to hospital and death data'."
+    chosen: "Not represented."
+    why: "No OMOP CDM field holds eligibility for external HES/ONS registry linkage."
+  - id: N3
+    question: "'ICD-10 codes for HF in the primary discharge position' (for hospital records only)."
+    chosen: "Not represented separately from primary care HF records."
+    why: "OMOP standardizes primary care and hospital diagnoses into condition_occurrence; restricting only hospital-origin records to primary discharge position depends on site-specific ETL provenance and is not uniformly available."
+  - id: N4
+    question: "Methods also define 6- and 12-month survivor landmark cohorts, 3-month pre-landmark symptom exposures (SOB, ankle swelling, oedema, fatigue, chest pain, general pain, anxiety, depression), and survival/imputation analyses."
+    chosen: "Not part of this case's cohort definition."
+    why: "This case targets the baseline incident HF cohort at diagnosis; subsequent landmark survivor cohorts, symptom exposures, and statistical modelling are separate definitions or analysis details."
+
+# Default observation period for synthetic test patients (step 5).
+patient_defaults:
+  observation: [[1995-01-01, 2022-12-31]]
+
+# Who did what (guide, steps 6-7). Not released.
+authoring:
+  author: JS                # initials
+  check_warnings: []        # completar más adelante al ejecutar cohort-bench check
+  second_reviewer: null     # initials

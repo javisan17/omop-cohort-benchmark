@@ -1,0 +1,27 @@
+# Vocabulary subset for C003_ali2026_incident_hf. OMOP vocabulary v5.0 27-FEB-25,
+# read on 2026-12-29 from the public OHDSI WebAPI (atlas-demo.ohdsi.org/WebAPI/vocabulary/ATLASPROD).
+# Only the standard concepts used by the test patients, and the ancestor rows between them.
+
+concept:
+  # Concept set 0: Heart failure (entry, E1)
+  - {concept_id: 316139, concept_name: "Heart failure", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "84114007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 319835, concept_name: "Congestive heart failure", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "42343007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 443580, concept_name: "Systolic heart failure", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "417996009", valid_start_date: 2006-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Non-matching distractors (broader ancestor & symptom)
+  - {concept_id: 321588, concept_name: "Heart disease", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "56265001", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 312437, concept_name: "Dyspnea", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Clinical Finding, standard_concept: S, concept_code: "267036007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+
+concept_ancestor:
+  # self rows (every concept is its own ancestor at level 0)
+  - {ancestor_concept_id: 316139, descendant_concept_id: 316139, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 319835, descendant_concept_id: 319835, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 443580, descendant_concept_id: 443580, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 321588, descendant_concept_id: 321588, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 312437, descendant_concept_id: 312437, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  # Heart failure hierarchy
+  - {ancestor_concept_id: 316139, descendant_concept_id: 319835, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  - {ancestor_concept_id: 316139, descendant_concept_id: 443580, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  # Heart disease (broader ancestor of Heart failure; must NOT match CS 0)
+  - {ancestor_concept_id: 321588, descendant_concept_id: 316139, min_levels_of_separation: 2, max_levels_of_separation: 2}
+  - {ancestor_concept_id: 321588, descendant_concept_id: 319835, min_levels_of_separation: 2, max_levels_of_separation: 3}
+  - {ancestor_concept_id: 321588, descendant_concept_id: 443580, min_levels_of_separation: 3, max_levels_of_separation: 3}

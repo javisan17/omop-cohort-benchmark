@@ -1,0 +1,39 @@
+# Vocabulary subset for C001_zakeri2021_incident_af. OMOP vocabulary v5.0 27-FEB-25,
+# read on 2026-12-23 from the public OHDSI WebAPI (atlas-demo.ohdsi.org/WebAPI/vocabulary/ATLASPROD).
+# Only the standard concepts used by the test patients, and the ancestor rows between them.
+
+concept:
+  # Concept set 0: Atrial fibrillation or flutter (entry)
+  - {concept_id: 313217, concept_name: "Atrial fibrillation", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "49436004", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4154290, concept_name: "Paroxysmal atrial fibrillation", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "282825002", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 314665, concept_name: "Atrial flutter", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "5370000", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 4146580, concept_name: "Paroxysmal atrial flutter", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "427665004", valid_start_date: 2007-07-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Non-matching arrhythmias & non-excluding comorbidity (distractors / N4)
+  - {concept_id: 4275423, concept_name: "Supraventricular tachycardia", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "6456007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 437894, concept_name: "Ventricular fibrillation", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "71908006", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 316139, concept_name: "Heart failure", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "84114007", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  # Concept set 1: Congenital heart disease (exclusion X1)
+  - {concept_id: 312723, concept_name: "Congenital heart disease", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "13213009", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+  - {concept_id: 320835, concept_name: "Tetralogy of Fallot", domain_id: Condition, vocabulary_id: SNOMED, concept_class_id: Disorder, standard_concept: S, concept_code: "86299006", valid_start_date: 2002-01-31, valid_end_date: 2099-12-31, invalid_reason: null}
+
+concept_ancestor:
+  # self rows (every concept is its own ancestor at level 0)
+  - {ancestor_concept_id: 313217, descendant_concept_id: 313217, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4154290, descendant_concept_id: 4154290, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 314665, descendant_concept_id: 314665, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4146580, descendant_concept_id: 4146580, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 4275423, descendant_concept_id: 4275423, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 437894, descendant_concept_id: 437894, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 316139, descendant_concept_id: 316139, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 312723, descendant_concept_id: 312723, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  - {ancestor_concept_id: 320835, descendant_concept_id: 320835, min_levels_of_separation: 0, max_levels_of_separation: 0}
+  # AF and flutter hierarchies
+  - {ancestor_concept_id: 313217, descendant_concept_id: 4154290, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  - {ancestor_concept_id: 314665, descendant_concept_id: 4146580, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  # Supraventricular tachycardia (broader ancestor of AF and flutter; must NOT match CS 0)
+  - {ancestor_concept_id: 4275423, descendant_concept_id: 313217, min_levels_of_separation: 1, max_levels_of_separation: 1}
+  - {ancestor_concept_id: 4275423, descendant_concept_id: 4154290, min_levels_of_separation: 2, max_levels_of_separation: 2}
+  - {ancestor_concept_id: 4275423, descendant_concept_id: 314665, min_levels_of_separation: 4, max_levels_of_separation: 4}
+  - {ancestor_concept_id: 4275423, descendant_concept_id: 4146580, min_levels_of_separation: 5, max_levels_of_separation: 5}
+  # Congenital heart disease hierarchy
+  - {ancestor_concept_id: 312723, descendant_concept_id: 320835, min_levels_of_separation: 4, max_levels_of_separation: 4}

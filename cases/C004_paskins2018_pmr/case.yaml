@@ -1,0 +1,123 @@
+id: C004_paskins2018_pmr
+licence: CC-BY-4.0
+vocabulary_version: "v5.0 27-FEB-25"
+
+source:
+  type: paper
+  citation: >-
+    Paskins Z, Whittle R, Sultan AA, Muller S, Blagojevic-Bucknall M, Helliwell T, Hider S,
+    Roddy E, Mallen C. Risk of fracture among patients with polymyalgia rheumatica and giant cell
+    arteritis: a population-based study. BMC Med. 2018;16(1):4.
+  doi: 10.1186/s12916-017-0987-1
+  pmcid: PMC5761155
+  cohorts_in_paper: 2       # 1) cohorte expuesta de PMR (este caso); 2) cohorte expuesta de GCA (C005).
+
+# What the model is asked to build.
+target: "The exposed polymyalgia rheumatica (PMR) cohort (main analysis)."
+
+# Verbatim excerpts from the paper that define the cohort, in reading order.
+# Only the main text of Methods; supplements and code lists are not used.
+source_text:
+  - section: "Methods / Study population, paragraph 1"
+    text: >-
+      Separate exposed populations were defined for PMR and GCA, which were not mutually exclusive.
+      Patients with PMR and/or GCA, aged 40 and over, were identified based on the presence of one
+      or more relevant Read codes (Additional file 1: Table S1) documented in the patient’s
+      electronic medical record between 1990 and 2004. Each patient was assigned an index date
+      corresponding to the date of their first recorded disease diagnosis. Those diagnosed with PMR
+      or GCA before the study period or within 3 months of their registration with a practice were
+      considered prevalent cases and excluded [18].
+  - section: "Methods / Follow-up, paragraph 1"
+    text: >-
+      The study start date was defined as the date of a patient’s registration with their practice,
+      the date their practice was defined as UTS, the patient’s index date or on January 1, 1990,
+      whichever came latest. The study end date was defined as the earliest of the date of the
+      patient’s death, the date the patient transferred out of the practice, the date of last data
+      collection from that practice, the date of first fracture, or August 31, 2015. Those with
+      less than 12 months UTS data prior to index date and less than 3 years UTS follow-up after
+      the index date were excluded.
+  - section: "Methods / Outcome definition, paragraph 1"
+    text: >-
+      The event of interest was time from index date until first fracture. As we were concerned
+      with fragility fractures, fractures at four sites encompassing the definition for ‘major
+      osteoporotic fracture’ [19] were selected (vertebrae, humerus, wrist and hip); we also
+      included general codes for fragility fracture where site was unspecified. First fracture was
+      identified using Read codes (Additional file 1: Table S1), which have been previously
+      validated in CPRD [20]. In order to ensure this was the first fracture, patients with a Read
+      code for fracture prior to their index date were excluded.
+
+# The text the model receives: target + verbatim excerpts.
+description: |-
+  Build the following cohort: the exposed polymyalgia rheumatica (PMR) cohort (main analysis).
+
+  The study defines it as follows (excerpts from its methods section):
+
+  "Separate exposed populations were defined for PMR and GCA, which were not mutually exclusive. Patients with PMR and/or GCA, aged 40 and over, were identified based on the presence of one or more relevant Read codes (Additional file 1: Table S1) documented in the patient’s electronic medical record between 1990 and 2004. Each patient was assigned an index date corresponding to the date of their first recorded disease diagnosis. Those diagnosed with PMR or GCA before the study period or within 3 months of their registration with a practice were considered prevalent cases and excluded [18]."
+
+  "The study start date was defined as the date of a patient’s registration with their practice, the date their practice was defined as UTS, the patient’s index date or on January 1, 1990, whichever came latest. The study end date was defined as the earliest of the date of the patient’s death, the date the patient transferred out of the practice, the date of last data collection from that practice, the date of first fracture, or August 31, 2015. Those with less than 12 months UTS data prior to index date and less than 3 years UTS follow-up after the index date were excluded."
+
+  "The event of interest was time from index date until first fracture. As we were concerned with fragility fractures, fractures at four sites encompassing the definition for ‘major osteoporotic fracture’ [19] were selected (vertebrae, humerus, wrist and hip); we also included general codes for fragility fracture where site was unspecified. First fracture was identified using Read codes (Additional file 1: Table S1), which have been previously validated in CPRD [20]. In order to ensure this was the first fracture, patients with a Read code for fracture prior to their index date were excluded."
+
+# Criteria of the reference definition. `quote` ties each one to the excerpt it comes from;
+# `decision` points to the interpretation recorded below, when the text left a choice.
+criteria:
+  - {id: E1, text: "Entry: earliest polymyalgia rheumatica (PMR) diagnosis in the whole record (concept set 0; GCA is not excluded)", quote: "Separate exposed populations were defined for PMR and GCA, which were not mutually exclusive ... Each patient was assigned an index date corresponding to the date of their first recorded disease diagnosis.", decision: [D1]}
+  - {id: E2, text: "Index date between 1990-01-01 and 2004-12-31, both included", quote: "documented in the patient’s electronic medical record between 1990 and 2004 ... Those diagnosed with PMR or GCA before the study period ... were considered prevalent cases and excluded", decision: [D2]}
+  - {id: E3, text: "Age 40 or older at index, 40 included (Circe: year of index minus year of birth >= 40)", quote: "aged 40 and over", decision: [D3]}
+  - {id: O1, text: "At least 365 days (12 months) of continuous observation before index (subsumes the 3-month post-registration exclusion)", quote: "within 3 months of their registration with a practice were considered prevalent cases and excluded ... Those with less than 12 months UTS data prior to index date ... were excluded", decision: [D4]}
+  - {id: O2, text: "At least 1095 days (3 years) of continuous observation after index", quote: "and less than 3 years UTS follow-up after the index date were excluded", decision: [D5]}
+  - {id: X1, text: "No fragility/major osteoporotic fracture (vertebrae, humerus, wrist, hip, or unspecified fragility fracture) prior to index (all days before through day -1, concept set 1, whole record)", quote: "fractures at four sites encompassing the definition for ‘major osteoporotic fracture’ [19] were selected (vertebrae, humerus, wrist and hip); we also included general codes for fragility fracture where site was unspecified ... patients with a Read code for fracture prior to their index date were excluded.", decision: [D6]}
+  - {id: X2, text: "No death in days 0 to 1094 after index", quote: "less than 3 years UTS follow-up after the index date were excluded", decision: [D5]}
+  - {id: S1, text: "Exit at the earliest of end of observation period containing the index, death, first fragility fracture (concept set 1), or 2015-08-31", quote: "The study end date was defined as the earliest of the date of the patient’s death, the date the patient transferred out of the practice, the date of last data collection from that practice, the date of first fracture, or August 31, 2015.", decision: [D7]}
+
+decisions:
+  - id: D1
+    question: "Which OMOP standard concept represents PMR, and does a concurrent or prior giant cell arteritis (GCA) diagnosis exclude the patient from the PMR cohort?"
+    chosen: "Polymyalgia rheumatica (255348, SNOMED, standard) with descendants and no exclusions. Patients who also have GCA (314963) are NOT excluded; 'Giant cell arteritis with polymyalgia rheumatica' (4343935) is a descendant of 255348 and qualifies."
+    why: "The text explicitly states that the PMR and GCA exposed populations were not mutually exclusive (excluding GCA from PMR was only performed in a sensitivity analysis). Checking all 3 concepts under 255348 in OMOP v5.0 27-FEB-25 confirmed no history codes exist."
+  - id: D2
+    question: "'between 1990 and 2004': are both endpoints included, and does an earlier PMR record before 1990-01-01 exclude the patient?"
+    chosen: "1990-01-01 to 2004-12-31, both included; the earliest PMR diagnosis in the entire record (First: true) must fall in this range (an earlier record excludes the person)."
+    why: "The text specifies the first recorded disease diagnosis as the index date and explicitly excludes prevalent cases diagnosed before the study period."
+  - id: D3
+    question: "'aged 40 and over': at which date is age evaluated, and is 40 included?"
+    chosen: "Age >= 40 at the index date (40 included), computed in Circe as year of index minus year of birth. No gender restriction is applied."
+    why: "Usual reading in cohort studies; Circe cannot compute exact age in days."
+  - id: D4
+    question: "How do 'within 3 months of their registration with a practice' and 'less than 12 months UTS data prior to index date' interact in OMOP?"
+    chosen: "Require >= 365 days of continuous observation prior to the index date (PriorDays: 365; observation starting on day -365 qualifies, day -364 fails)."
+    why: "In OMOP, observation_period represents both practice registration and usable (UTS) data. Requiring >= 12 months (365 days) prior observation strictly subsumes the 3-month (90-day) post-registration exclusion."
+  - id: D5
+    question: "'less than 3 years UTS follow-up after the index date were excluded': how many days is 3 years, does death within 3 years exclude, and does a fracture within 3 years exclude?"
+    chosen: "Require >= 1095 days (3 * 365) of continuous post-index observation (PostDays: 1095) AND no death on days 0 to 1094 (IgnoreObservationPeriod: true). Follow-up ending on day +1095 (or death on day +1095) qualifies; day +1094 fails. A fragility fracture occurring before day +1095 does NOT exclude the patient (it censors cohort exit at the fracture date, S1)."
+    why: "Unlike studies with an 'unless they died' clause, no death exception is given here. The 3-year requirement applies to UTS data follow-up (observation_period), whereas first fracture is the study outcome that censors follow-up rather than an exclusion criterion."
+  - id: D6
+    question: "Which OMOP concepts define the prior fracture exclusion, does 'prior to their index date' include day 0, and does it span the whole record?"
+    chosen: "Strictly before the index day (all days before through day -1) across the whole record (IgnoreObservationPeriod: true), using standard SNOMED concepts with descendants (concept set 1): Fracture of vertebral column (4174520), Fracture of humerus (442619), Fracture of bone of wrist region (1245444), Fracture of bone of hip region (45763653), Fragility fracture (44791986), and Osteoporotic fracture (40480160)."
+    why: "'Prior to' excludes the index day itself (day 0). The four anatomical parents cover all enumerated major osteoporotic sites (1245444 subsumes both distal radius/Colles and carpal fractures; 45763653 subsumes proximal/neck of femur fractures), while 44791986 and 40480160 are disjoint in SNOMED v5.0 27-FEB-25 so both are needed for unspecified fragility/osteoporotic fracture codes."
+  - id: D7
+    question: "How is cohort exit ('death, transferred out, last data collection, first fracture, or August 31, 2015') represented in Circe?"
+    chosen: "Default exit at end of observation_period (representing transfer out / last data collection), plus Death and ConditionOccurrence (concept set 1: fragility fractures) in CensoringCriteria, and CensorWindow.EndDate set to 2015-08-31. Circe takes the earliest of these dates on or after index."
+    why: "Circe natively supports censoring on both clinical events (fragility fracture, death) via CensoringCriteria and a fixed study end date via CensorWindow.EndDate."
+  - id: N1
+    question: "Methods / Data source and Follow-up: CPRD practice 'up-to-standard (UTS)' data quality flag."
+    chosen: "Not represented separately: in OMOP, observation_period already represents the time during which a person's data are usable."
+    why: "No OMOP CDM field holds practice-level UTS quality flags."
+  - id: N2
+    question: "Methods / Study population, paragraph 2: matched unexposed control cohorts (4:1 matched on age, sex, practice, excluding 8 inflammatory conditions)."
+    chosen: "Not part of this case's cohort definition."
+    why: "Matched control sampling and index-date assignment from matched exposed patients are study-design matching procedures outside this exposed PMR cohort."
+  - id: N3
+    question: "Methods / Statistical analysis, sensitivity analyses: requiring >= 2 glucocorticoid prescriptions, excluding GCA from PMR, and complete-case analyses."
+    chosen: "Not part of this case's cohort definition."
+    why: "Sensitivity analyses are secondary variants outside the main exposed PMR cohort."
+
+# Default observation period for synthetic test patients (step 5).
+patient_defaults:
+  observation: [[1985-01-01, 2018-12-31]]
+
+# Who did what (guide, steps 6-7). Not released.
+authoring:
+  author: JS                # initials
+  check_warnings: []        # completar más adelante al ejecutar cohort-bench check
+  second_reviewer: null     # initials

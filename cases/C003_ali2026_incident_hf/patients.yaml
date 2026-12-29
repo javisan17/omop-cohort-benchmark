@@ -1,0 +1,202 @@
+# Test patients for C003_ali2026_incident_hf (baseline incident HF cohort, Ali et al. 2026).
+# Unless stated: observation 1995-01-01..2022-12-31, male born 1945-06-15, index HF 2010-05-10.
+# Dates relative to 2010-05-10: day -365 = 2009-05-10, day -364 = 2009-05-11,
+# day +30 = 2010-06-09, day +90 = 2010-08-08, day +91 = 2010-08-09.
+# Cohort exit (S1 / D5): min(index + 90 days, observation_period_end_date, death_date).
+
+# --- Entry event (E1) and concept set 0 (D1) -----------------------------------------------
+
+- id: 1
+  type: BASE
+  criterion: [E1, S1]
+  purpose: "Incident HF in 2010, observed >= 90d after: in for 90 days (2010-05-10..2010-08-08, D5)"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+- id: 2
+  type: EMPTY
+  criterion: [E1]
+  purpose: "No events recorded: out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events: []
+
+- id: 3
+  type: DESC
+  criterion: [E1]
+  purpose: "Only 'Congestive heart failure' (319835), descendant of Heart failure (316139): in"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 319835, start: 2010-05-10}
+
+- id: 4
+  type: DESC
+  criterion: [E1]
+  purpose: "Only 'Systolic heart failure' (443580), descendant of Heart failure (316139): in"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 443580, start: 2010-05-10}
+
+- id: 5
+  type: NEG
+  criterion: [E1]
+  purpose: "Only 'Heart disease' (321588), broader ancestor of Heart failure (D1): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 321588, start: 2010-05-10}
+
+- id: 6
+  type: NEG
+  criterion: [E1]
+  purpose: "Only 'Dyspnea' (312437), symptom without Heart failure diagnosis: out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 312437, start: 2010-05-10}
+
+- id: 7
+  type: MULTI
+  criterion: [E1]
+  purpose: "Two HF records (2010-05-10 and 2011-06-01): enters once at earliest HF only"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+    - {domain: condition, concept: 316139, start: 2011-06-01}
+
+- id: 8
+  type: PRIOR
+  criterion: [E1, E2]
+  purpose: "Prior HF in 1997 before study window, then HF in 2010: earliest HF is before 1998 (First: true, D2), so out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 1997-06-01}
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+# --- Study period 1998-01-01 to 2020-03-31 (E2, D2) ----------------------------------------
+
+- id: 9
+  type: DATE
+  criterion: [E2]
+  purpose: "First HF on 1997-12-31 (1 day before study start): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 1997-12-31}
+
+- id: 10
+  type: DATE
+  criterion: [E2, S1]
+  purpose: "First HF on 1998-01-01 (exact lower bound, inclusive, D2): in for 90 days until 1998-04-01"
+  expected: {eras: [[1998-01-01, 1998-04-01]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 1998-01-01}
+
+- id: 11
+  type: DATE
+  criterion: [E2, S1]
+  purpose: "First HF on 2020-03-31 (exact upper bound, inclusive, D2): in for 90 days until 2020-06-29"
+  expected: {eras: [[2020-03-31, 2020-06-29]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2020-03-31}
+
+- id: 12
+  type: DATE
+  criterion: [E2]
+  purpose: "First HF on 2020-04-01 (1 day after study end): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2020-04-01}
+
+# --- Age >= 18 and sex (E3, D3) ------------------------------------------------------------
+
+- id: 13
+  type: AGE
+  criterion: [E3]
+  purpose: "Born 1993-01-01, HF in 2010 (Circe age 2010 - 1993 = 17): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1993-01-01}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+- id: 14
+  type: AGE
+  criterion: [E3]
+  purpose: "Born 1992-12-31, HF in 2010 (Circe age 2010 - 1992 = 18 by year, D3): in"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1992-12-31}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+- id: 15
+  type: SEX
+  criterion: [E3]
+  purpose: "Female patient with HF (D3: no gender restriction): in"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: F, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+# --- Pre-index observation >= 365 days (O1, D4) --------------------------------------------
+
+- id: 16
+  type: OBS
+  criterion: [O1]
+  purpose: "Observation starts on day -365 (2009-05-10, exact 365 days prior, D4): in"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  observation: [[2009-05-10, 2022-12-31]]
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+- id: 17
+  type: OBS
+  criterion: [O1]
+  purpose: "Observation starts on day -364 (2009-05-11, 1 day short of 365 days, D4): out"
+  expected: {eras: []}
+  person: {sex: M, birth: 1945-06-15}
+  observation: [[2009-05-11, 2022-12-31]]
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+# --- Cohort exit: 90-day DateOffset, early loss to follow-up, and death (O1, S1, D4, D5) ---
+
+- id: 18
+  type: EXIT
+  criterion: [O1, S1]
+  purpose: "Transfers out alive on day +30 (2010-06-09): PostDays=0 keeps patient, exit capped at observation end (D4, D5)"
+  expected: {eras: [[2010-05-10, 2010-06-09]]}
+  person: {sex: M, birth: 1945-06-15}
+  observation: [[1995-01-01, 2010-06-09]]
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+
+- id: 19
+  type: DEATH
+  criterion: [O1, S1]
+  purpose: "Dies on day +30 (2010-06-09) while observation continues to 2022-12-31 (tests PostDays=0 and Death censoring, D4, D5): in until death"
+  expected: {eras: [[2010-05-10, 2010-06-09]]}
+  person: {sex: M, birth: 1945-06-15}
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+    - {domain: death, start: 2010-06-09}
+
+- id: 20
+  type: EXIT
+  criterion: [S1]
+  purpose: "Dies on day +91 (2010-08-09, 1 day after 90-day follow-up): DateOffset caps exit at day +90 (2010-08-08, D5)"
+  expected: {eras: [[2010-05-10, 2010-08-08]]}
+  person: {sex: M, birth: 1945-06-15}
+  observation: [[1995-01-01, 2010-08-09]]
+  events:
+    - {domain: condition, concept: 316139, start: 2010-05-10}
+    - {domain: death, start: 2010-08-09}
